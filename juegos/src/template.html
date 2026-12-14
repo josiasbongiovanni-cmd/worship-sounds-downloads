@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f0c">
+<title>Ruinas Salvajes</title>
+<meta name="claude:search" content="Juego 3D de supervivencia postapocalíptica en tercera persona, con la cámara detrás del hombro del superviviente. Se recorre una avenida en ruinas con rascacielos rotos, una autopista elevada cubierta de lianas, autos oxidados y selva que crece entre el asfalto. Tiene ciclo día/noche, linterna, sigilo en la hierba alta, fabricación de objetos y criaturas que cazan de noche. Se juega en el celular con joystick táctil y botones, o con teclado y ratón.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#efe9d8;--dim:rgba(239,233,216,.62);--amber:#e8b04a;--red:#ff5a46;--green:#9fd36a;--blue:#7fb6e0;--panel:rgba(9,13,11,.58);--line:rgba(239,233,216,.14);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+  --font:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#050706;overflow:hidden;color:var(--ink);font-family:var(--font);touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.hidden{display:none!important}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 40%,rgba(170,12,6,.75) 100%)}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+/* --- arriba izquierda --- */
+#tl{position:absolute;left:calc(12px + var(--sal));top:calc(10px + var(--sat));width:230px;padding:10px 12px 11px}
+#clock{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#dayN{font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1}
+#timeS{font-size:15px;font-weight:700;color:var(--amber)}
+#cycle{position:relative;height:6px;margin:7px 0 8px;border-radius:3px;background:linear-gradient(90deg,#c06a3a 0 7%,#c9a24a 7% 55%,#c06a3a 55% 67%,#1b2a45 67%)}
+#cycleMark{position:absolute;top:-3px;width:3px;height:12px;background:#fff;border-radius:2px}
+#stealth{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#eye{width:22px;height:14px}
+#stTxt{font-size:17px;font-weight:800;letter-spacing:.5px}
+#stSub{font-size:13px;color:var(--dim);margin-left:auto}
+.bar{margin-top:5px}
+.bar label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--dim)}
+.bar>div{height:9px;border-radius:3px;background:rgba(0,0,0,.55);overflow:hidden;margin-top:2px}
+.bar.thin>div{height:6px}
+.bar i{display:block;height:100%;width:100%;border-radius:3px;transition:width .15s}
+#hpBar{background:linear-gradient(90deg,#a8332a,#e0533e)}#stBar{background:#d8b54a}#btBar{background:#6fb0d8}
+/* --- arriba derecha --- */
+#tr{position:absolute;right:calc(12px + var(--sar));top:calc(10px + var(--sat));display:flex;gap:8px;align-items:flex-start}
+#miniWrap{padding:6px;text-align:center}
+#mini{display:block;width:132px;height:132px;border-radius:7px}
+#miniInfo{font-size:12px;font-weight:700;color:var(--dim);margin-top:4px;display:flex;justify-content:space-between;gap:6px}
+.ib{pointer-events:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.ib svg{width:22px;height:22px}
+/* --- munición --- */
+#ammo{position:absolute;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));padding:8px 14px;min-width:150px}
+body.touch #ammo{bottom:auto;top:calc(196px + var(--sat));right:calc(12px + var(--sar));min-width:132px;padding:6px 12px}
+#ammo small{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--dim)}
+#ammoRow{display:flex;align-items:baseline;gap:6px}
+#mag{font-size:40px;font-weight:800;line-height:1}#res{font-size:19px;font-weight:700;color:var(--dim)}
+#ammoState{font-size:12px;font-weight:800;color:var(--amber);min-height:14px}
+/* --- inventario --- */
+#inv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));display:flex;gap:4px;padding:5px 8px}
+.chip{display:flex;align-items:center;gap:5px;padding:2px 8px;font-size:18px;font-weight:800}
+.chip svg{width:20px;height:20px}.chip.zero{opacity:.45}
+/* --- mensajes, mira, interacción --- */
+#toasts{position:absolute;left:50%;top:calc(14px + var(--sat));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(560px,60vw)}
+.toast{padding:6px 14px;font-size:17px;font-weight:700;text-align:center;transition:opacity .4s}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0}
+#cross i{position:absolute;background:rgba(245,242,230,.9);box-shadow:0 0 2px #000;transition:transform .08s}
+#cross .h{width:9px;height:2px;top:-1px}#cross .v{width:2px;height:9px;left:-1px}
+#cross .dot{width:3px;height:3px;left:-1.5px;top:-1.5px;background:var(--red)}
+#hitmark{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;transition:opacity .15s}
+#prompt{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);padding:8px 16px;font-size:18px;font-weight:700;color:#f0e2a0;text-align:center}
+#prompt i{display:block;height:3px;margin-top:5px;background:#f0e2a0;width:0;border-radius:2px}
+body.touch #prompt{bottom:calc(150px + var(--sab))}
+/* --- controles táctiles --- */
+#touch{position:absolute;inset:0;pointer-events:none}
+#lookZone{position:absolute;inset:0;pointer-events:auto}
+#joy{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:2px solid rgba(239,233,216,.28);background:rgba(10,14,12,.25);pointer-events:none;opacity:.55;transition:opacity .2s}
+#joy.on{opacity:1}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(239,233,216,.35);border:2px solid rgba(239,233,216,.55)}
+#joy.run #knob{background:rgba(232,176,74,.55);border-color:var(--amber)}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(239,233,216,.32);background:rgba(10,14,12,.42);color:var(--ink);display:grid;place-items:center;padding:0;touch-action:none}
+.tb svg{width:46%;height:46%}
+.tb.on{background:rgba(232,176,74,.45);border-color:var(--amber)}
+.tb:active,.tb.press{transform:scale(.94);background:rgba(239,233,216,.25)}
+.tb span{position:absolute;bottom:-17px;font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}
+#bFire{width:92px;height:92px;right:calc(26px + var(--sar));bottom:calc(36px + var(--sab));border-color:rgba(255,120,90,.6);background:rgba(90,20,14,.4)}
+#bAim{width:62px;height:62px;right:calc(132px + var(--sar));bottom:calc(30px + var(--sab))}
+#bReload{width:58px;height:58px;right:calc(40px + var(--sar));bottom:calc(150px + var(--sab))}
+#bMelee{width:58px;height:58px;right:calc(122px + var(--sar));bottom:calc(118px + var(--sab))}
+#bCrouch{width:58px;height:58px;right:calc(206px + var(--sar));bottom:calc(52px + var(--sab))}
+#bUse{width:72px;height:72px;right:calc(220px + var(--sar));bottom:calc(140px + var(--sab));border-color:#f0e2a0;background:rgba(80,70,30,.5)}
+#tools{position:absolute;right:calc(152px + var(--sar));top:calc(10px + var(--sat));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+body:not(.touch) #touch{display:none}
+body:not(.touch) #tools{display:none}
+#keys{position:absolute;left:50%;bottom:calc(66px + var(--sab));transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap}
+body.touch #keys{display:none}
+/* --- paneles y pantallas --- */
+#craft{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);padding:16px 16px 12px;pointer-events:auto;background:rgba(9,13,11,.9)}
+#craft h3{margin:0 0 10px;font-size:24px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.rc{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer}
+.rc svg{width:30px;height:30px;flex:none}
+.rc b{font-size:20px;display:block}.rc small{font-size:14px;color:var(--dim)}
+.rc em{margin-left:auto;font-style:normal;font-size:14px;font-weight:700;text-align:right}
+.rc.no{opacity:.5}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:auto;z-index:5}
+#sTitle{background:linear-gradient(180deg,rgba(5,8,6,.15) 0%,rgba(5,8,6,.35) 45%,rgba(5,8,6,.88) 100%)}
+#sTitle h1{margin:0;font-size:clamp(46px,10vw,108px);font-weight:800;letter-spacing:2px;line-height:.92;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#sTitle .tag{font-size:clamp(14px,2.2vw,19px);font-weight:700;letter-spacing:3px;color:var(--amber);margin:10px 0 14px}
+#sTitle p{max-width:620px;margin:0 0 6px;font-size:clamp(15px,2vw,19px);font-weight:500;color:rgba(239,233,216,.86)}
+.btn{margin-top:18px;pointer-events:auto;font-family:var(--font);font-size:24px;font-weight:800;letter-spacing:2px;padding:12px 46px;border-radius:12px;border:2px solid var(--amber);background:rgba(232,176,74,.18);color:var(--ink);cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.sec{font-size:18px;padding:9px 28px;border-color:var(--line);background:rgba(255,255,255,.06)}
+#loading{font-size:18px;font-weight:700;color:var(--amber);margin-top:16px}
+#ctrlHelp{margin-top:16px;font-size:14px;color:var(--dim);max-width:680px}
+#sPause,#sOver{background:rgba(3,5,4,.72)}
+#sOver h2,#sPause h2{margin:0;font-size:clamp(40px,8vw,80px);font-weight:800;letter-spacing:2px}
+#sOver h2{color:var(--red)}
+#sOver p,#sPause p{font-size:19px;color:rgba(239,233,216,.85);margin:6px 0}
+#rotate{position:fixed;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%);padding:10px 16px;font-size:16px;font-weight:700;z-index:6;display:none;align-items:center;gap:10px;background:rgba(9,13,11,.85)}
+/* --- diseño compacto para celular horizontal --- */
+body.touch #tl{width:188px;padding:7px 10px 8px}
+body.touch #dayN{font-size:20px}body.touch #stTxt{font-size:15px}body.touch .bar{margin-top:2px}
+body.touch #mini{width:100px;height:100px}
+body.touch #miniInfo{font-size:11px}
+body.touch #tools{flex-direction:row;right:calc(176px + var(--sar));top:calc(10px + var(--sat));gap:6px}
+body.touch #tools .ib{width:42px;height:42px}
+body.touch #toasts{top:calc(62px + var(--sat));width:min(460px,52vw)}
+body.touch .toast{font-size:15px;padding:5px 12px}
+body.touch #ammo{top:auto;bottom:calc(10px + var(--sab));right:calc(246px + var(--sar));min-width:0;padding:4px 12px}
+body.touch #mag{font-size:32px}body.touch #res{font-size:16px}
+body.touch #inv{left:40%;bottom:calc(10px + var(--sab))}
+body.touch .chip{font-size:16px;padding:1px 6px}body.touch .chip svg{width:18px;height:18px}
+body.touch #bFire{width:86px;height:86px;right:calc(22px + var(--sar));bottom:calc(22px + var(--sab))}
+body.touch #bAim{width:56px;height:56px;right:calc(118px + var(--sar));bottom:calc(16px + var(--sab))}
+body.touch #bReload{width:52px;height:52px;right:calc(30px + var(--sar));bottom:calc(122px + var(--sab))}
+body.touch #bMelee{width:52px;height:52px;right:calc(106px + var(--sar));bottom:calc(92px + var(--sab))}
+body.touch #bCrouch{width:52px;height:52px;right:calc(184px + var(--sar));bottom:calc(36px + var(--sab))}
+body.touch #bUse{width:64px;height:64px;right:calc(178px + var(--sar));bottom:calc(112px + var(--sab))}
+body.touch #prompt{bottom:auto;top:58%;font-size:16px}
+@media (orientation:portrait){body.touch #rotate{display:flex}
+  body.touch #tl{width:200px;padding:8px 10px}
+  body.touch #mini{width:104px;height:104px}
+  body.touch #ammo{top:calc(168px + var(--sat))}
+  body.touch #tools{right:calc(124px + var(--sar))}
+  body.touch #bUse{right:calc(30px + var(--sar));bottom:calc(250px + var(--sab))}
+  body.touch #inv{bottom:auto;top:calc(250px + var(--sat))}
+}
+@media (max-height:430px){#tl{width:200px;padding:7px 10px}#dayN{font-size:21px}#stTxt{font-size:15px}.bar{margin-top:3px}#mini{width:104px;height:104px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="grain"></div><div id="vignette"></div><div id="hurt"></div>
+
+<div id="hud" class="hidden">
+  <div id="tl" class="panel">
+    <div id="clock"><b id="dayN">DÍA 1</b><span id="timeS">09:00 · Día</span></div>
+    <div id="cycle"><i id="cycleMark"></i></div>
+    <div id="stealth"><svg id="eye" viewBox="0 0 24 14"><path id="eyeP" d="M1 7Q12-3 23 7Q12 17 1 7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7" r="3" fill="currentColor"/></svg><b id="stTxt">VISIBLE</b><small id="stSub">De pie</small></div>
+    <div class="bar"><label><span>SALUD</span><span id="hpN">100</span></label><div><i id="hpBar"></i></div></div>
+    <div class="bar thin"><label><span>ESTAMINA</span></label><div><i id="stBar"></i></div></div>
+    <div class="bar thin"><label><span id="btL">LINTERNA</span><span id="btN">100%</span></label><div><i id="btBar"></i></div></div>
+  </div>
+  <div id="tr">
+    <div id="miniWrap" class="panel"><canvas id="mini" width="200" height="200"></canvas><div id="miniInfo"><span id="kills">0 bajas</span><span id="threat">8 cerca</span></div></div>
+    <button class="ib" id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
+  </div>
+  <div id="tools">
+    <button class="ib" id="bHeal" aria-label="Curar"></button>
+    <button class="ib" id="bDecoy" aria-label="Señuelo"></button>
+    <button class="ib" id="bLight" aria-label="Linterna"></button>
+    <button class="ib" id="bBag" aria-label="Fabricar"></button>
+  </div>
+  <div id="ammo" class="panel"><small>RIFLE</small><div id="ammoRow"><b id="mag">8</b><span id="res">/ 16</span></div><div id="ammoState"></div></div>
+  <div id="inv" class="panel"></div>
+  <div id="toasts"></div>
+  <div id="cross"><i class="h" id="chL"></i><i class="h" id="chR"></i><i class="v" id="chT"></i><i class="v" id="chB"></i><i class="dot"></i></div>
+  <svg id="hitmark" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="#fff" stroke-width="2.5"/></svg>
+  <div id="prompt" class="panel hidden"><span id="promptT"></span><i id="promptP"></i></div>
+  <div id="keys">WASD mover · Ratón apuntar · Clic disparar · Clic der. apuntar · Shift correr · C agacharse · E usar · R recargar · F cuchillo · Q curar · G señuelo · L linterna · Tab fabricar · Esc pausa</div>
+  <div id="touch">
+    <div id="lookZone"></div>
+    <div id="joy"><div id="knob"></div></div>
+    <button class="tb" id="bFire" aria-label="Disparar"></button>
+    <button class="tb" id="bAim" aria-label="Apuntar"></button>
+    <button class="tb" id="bReload" aria-label="Recargar"></button>
+    <button class="tb" id="bMelee" aria-label="Cuchillo"></button>
+    <button class="tb" id="bCrouch" aria-label="Agacharse"></button>
+    <button class="tb hidden" id="bUse" aria-label="Usar"></button>
+  </div>
+</div>
+
+<div id="craft" class="panel hidden"><h3>FABRICAR <button class="ib" id="bCraftX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5"/></svg></button></h3><div id="recipes"></div></div>
+
+<div id="sTitle" class="screen">
+  <h1>RUINAS<br>SALVAJES</h1>
+  <div class="tag">LA SELVA RECLAMÓ LA CIUDAD</div>
+  <p>Año 3 después del brote. De día, ellos duermen en las sombras.</p>
+  <p>De noche, cazan. Reúne recursos, fabrica lo que necesites y sobrevive.</p>
+  <div id="loading">Generando la ciudad…</div>
+  <button class="btn hidden" id="bStart">JUGAR</button>
+  <div id="ctrlHelp"></div>
+</div>
+<div id="sPause" class="screen hidden"><h2>PAUSA</h2><p>Tu refugio puede esperar un momento.</p><button class="btn" id="bResume">CONTINUAR</button></div>
+<div id="sOver" class="screen hidden"><h2>NO SOBREVIVISTE</h2><p id="overStats"></p><button class="btn" id="bRetry">REINTENTAR</button></div>
+<div id="rotate" class="panel"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Gira el teléfono en horizontal para jugar mejor</div>
+
+<script>
+/*THREE*/
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
