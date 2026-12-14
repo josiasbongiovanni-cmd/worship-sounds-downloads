@@ -65,7 +65,7 @@ body.touch #ammo{bottom:auto;top:calc(196px + var(--sat));right:calc(12px + var(
 #cross i{position:absolute;background:rgba(245,242,230,.9);box-shadow:0 0 2px #000;transition:transform .08s}
 #cross .h{width:9px;height:2px;top:-1px}#cross .v{width:2px;height:9px;left:-1px}
 #cross .dot{width:3px;height:3px;left:-1.5px;top:-1.5px;background:var(--red)}
-#hitmark{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;transition:opacity .15s}
+#hitmark{color:#fff;transition:opacity .15s,transform .1s;position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;transition:opacity .15s}
 #prompt{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);padding:8px 16px;font-size:18px;font-weight:700;color:#f0e2a0;text-align:center}
 #prompt i{display:block;height:3px;margin-top:5px;background:#f0e2a0;width:0;border-radius:2px}
 body.touch #prompt{bottom:calc(150px + var(--sab))}
@@ -135,6 +135,12 @@ body.touch #bMelee{width:52px;height:52px;right:calc(106px + var(--sar));bottom:
 body.touch #bCrouch{width:52px;height:52px;right:calc(184px + var(--sar));bottom:calc(36px + var(--sab))}
 body.touch #bUse{width:64px;height:64px;right:calc(178px + var(--sar));bottom:calc(112px + var(--sab))}
 body.touch #prompt{bottom:auto;top:58%;font-size:16px}
+#bGrenade{width:60px;height:60px;right:calc(40px + var(--sar));bottom:calc(222px + var(--sab));border-color:rgba(159,211,106,.6);background:rgba(30,44,18,.5)}
+body.touch #bGrenade{width:52px;height:52px;right:calc(96px + var(--sar));bottom:calc(158px + var(--sab))}
+.tb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;padding:0 4px;border-radius:9px;background:#1e2a12;border:1px solid #9fd36a;font-size:12px;font-weight:800;line-height:17px;color:var(--ink)}
+body.touch #craft{padding:10px 12px 8px;top:52%}
+body.touch #craft h3{font-size:19px;margin-bottom:6px}
+body.touch .rc{padding:5px 10px;margin-bottom:5px}body.touch .rc b{font-size:16px}body.touch .rc small{font-size:12px}body.touch .rc svg{width:24px;height:24px}
 @media (orientation:portrait){body.touch #rotate{display:flex}
   body.touch #tl{width:200px;padding:8px 10px}
   body.touch #mini{width:104px;height:104px}
@@ -173,15 +179,16 @@ body.touch #prompt{bottom:auto;top:58%;font-size:16px}
   <div id="inv" class="panel"></div>
   <div id="toasts"></div>
   <div id="cross"><i class="h" id="chL"></i><i class="h" id="chR"></i><i class="v" id="chT"></i><i class="v" id="chB"></i><i class="dot"></i></div>
-  <svg id="hitmark" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="#fff" stroke-width="2.5"/></svg>
+  <svg id="hitmark" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="currentColor" stroke-width="2.5"/></svg>
   <div id="prompt" class="panel hidden"><span id="promptT"></span><i id="promptP"></i></div>
-  <div id="keys">WASD mover · Ratón apuntar · Clic disparar · Clic der. apuntar · Shift correr · C agacharse · E usar · R recargar · F cuchillo · Q curar · G señuelo · L linterna · Tab fabricar · Esc pausa</div>
+  <div id="keys">WASD mover · Ratón apuntar · Clic disparar · Clic der. apuntar · Shift correr · C agacharse · E usar · R recargar · F cuchillo · Q curar · G señuelo · T granada · L linterna · Tab fabricar · Esc pausa</div>
   <div id="touch">
     <div id="lookZone"></div>
     <div id="joy"><div id="knob"></div></div>
     <button class="tb" id="bFire" aria-label="Disparar"></button>
     <button class="tb" id="bAim" aria-label="Apuntar"></button>
     <button class="tb" id="bReload" aria-label="Recargar"></button>
+    <button class="tb" id="bGrenade" aria-label="Granada"></button>
     <button class="tb" id="bMelee" aria-label="Cuchillo"></button>
     <button class="tb" id="bCrouch" aria-label="Agacharse"></button>
     <button class="tb hidden" id="bUse" aria-label="Usar"></button>
