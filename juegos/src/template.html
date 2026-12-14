@@ -137,6 +137,13 @@ body.touch #bUse{width:64px;height:64px;right:calc(178px + var(--sar));bottom:ca
 body.touch #prompt{bottom:auto;top:58%;font-size:16px}
 #bGrenade{width:60px;height:60px;right:calc(40px + var(--sar));bottom:calc(222px + var(--sab));border-color:rgba(159,211,106,.6);background:rgba(30,44,18,.5)}
 body.touch #bGrenade{width:52px;height:52px;right:calc(96px + var(--sar));bottom:calc(158px + var(--sab))}
+#tools .ib{position:relative;overflow:visible}
+#tools .ib .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--ink);opacity:.85;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
+#tools .ib .cnt{position:absolute;top:-6px;right:-7px;min-width:16px;padding:0 3px;border-radius:8px;background:#1b2216;border:1px solid #9fd36a;font-size:10.5px;font-weight:800;line-height:15px;color:var(--ink);font-style:normal}
+#tools .ib .cnt.low{border-color:#ff5a46;color:#ff8a6a}
+.ib.pulse{animation:pulse .7s ease-in-out 5}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(232,176,74,.75);border-color:var(--amber);background:rgba(232,176,74,.35)}}
+body.driving #bFire,body.driving #bAim,body.driving #bReload,body.driving #bGrenade,body.driving #bMelee,body.driving #bCrouch,body.driving #cross{display:none}
 .tb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;padding:0 4px;border-radius:9px;background:#1e2a12;border:1px solid #9fd36a;font-size:12px;font-weight:800;line-height:17px;color:var(--ink)}
 body.touch #craft{padding:10px 12px 8px;top:52%}
 body.touch #craft h3{font-size:19px;margin-bottom:6px}
@@ -175,13 +182,13 @@ body.touch .rc{padding:5px 10px;margin-bottom:5px}body.touch .rc b{font-size:16p
     <button class="ib" id="bLight" aria-label="Linterna"></button>
     <button class="ib" id="bBag" aria-label="Fabricar"></button>
   </div>
-  <div id="ammo" class="panel"><small>RIFLE</small><div id="ammoRow"><b id="mag">8</b><span id="res">/ 16</span></div><div id="ammoState"></div></div>
+  <div id="ammo" class="panel"><small id="ammoL">RIFLE</small><div id="ammoRow"><b id="mag">8</b><span id="res">/ 16</span></div><div id="ammoState"></div></div>
   <div id="inv" class="panel"></div>
   <div id="toasts"></div>
   <div id="cross"><i class="h" id="chL"></i><i class="h" id="chR"></i><i class="v" id="chT"></i><i class="v" id="chB"></i><i class="dot"></i></div>
   <svg id="hitmark" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="currentColor" stroke-width="2.5"/></svg>
   <div id="prompt" class="panel hidden"><span id="promptT"></span><i id="promptP"></i></div>
-  <div id="keys">WASD mover · Ratón apuntar · Clic disparar · Clic der. apuntar · Shift correr · C agacharse · E usar · R recargar · F cuchillo · Q curar · G señuelo · T granada · L linterna · Tab fabricar · Esc pausa</div>
+  <div id="keys">WASD mover · Ratón apuntar · Clic disparar · Clic der. apuntar · Shift correr · C agacharse · E usar / manejar · R recargar · F cuchillo · Q curar · G señuelo · T granada · L linterna · Tab fabricar · Esc pausa</div>
   <div id="touch">
     <div id="lookZone"></div>
     <div id="joy"><div id="knob"></div></div>
